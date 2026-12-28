@@ -25,6 +25,7 @@
     "social:preview": "tsx scripts/previewSocialPosts.ts",
     "demand:report": "tsx --env-file-if-exists=.env.local scripts/demandReport.ts",
     "traffic:report": "tsx --env-file=.env.local scripts/trafficReport.ts",
+    "places:report": "tsx --env-file=.env.local scripts/placesReport.ts",
     "dig:fetch": "tsx scripts/dig/fetchData.ts",
     "dig:build": "tsx --max-old-space-size=8192 scripts/dig/build.ts"
   },

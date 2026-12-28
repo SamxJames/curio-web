@@ -119,6 +119,7 @@ every feature against it.
 - The demand report lives in a private repo and public Actions logs print counts only.
 
 ## Open threads
+- **Place-names test (#33):** `/places`, unlinked and noindex. Posting and reading: `docs/launch/2027-01-places-test.md`. Gate: 200 first finishers in 14 days and 15% back on a later day (`npm run places:report -- <posted date>`).
 - **Dig pipeline:** proven on 11-16 and 11-19 (see Current state). Keep reading the spare-pool line each run; the pool is thin.
 - **Gate readout:** built (PR #9, `lib/dig/gate.ts`, `lib/dig/gateReadout.ts`; `dig.md` "The kill line"). After merge, confirm the first email on Mon 11-23 (Resend dashboard, `[curio:gate-readout]` in logs). Next in the ranking: directory listings (the `directory` tag is in PR #9; Sam submits), newsletter prep. Optional: drop the link from the Bluesky reveal text to leave more room for the fact.
 - **Reveal post:** Bluesky confirmed live; check the Threads side (link-card thumbnail works on Bluesky: `/dig/<date>/opengraph-image` 200 PNG).
