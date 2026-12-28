@@ -48,7 +48,7 @@ export function isCorrectGuess(guess: string, answer: string): boolean {
 
 /** Edit distance counting insertions, deletions, substitutions and a swap
  * of two neighbouring letters as one edit each (optimal string alignment). */
-function editDistance(a: string, b: string): number {
+export function editDistance(a: string, b: string): number {
   const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) =>
     Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0))
   );

@@ -41,7 +41,7 @@ See that file. `PlaceStore`, `PlaceGame`, `Place` and `PlacesEvent` are the cont
 
 ### Task 2: The 30 places
 **Files (create):** `lib/places/places.ts` (exports `PLACES: Place[]`), `lib/places/places.test.ts`.
-Every claim in a story must be supported by both the Wikipedia section and the Wiktionary entry, or be hedged and attributed. Tests: 30 entries, unique slugs, 3 clues, no clue contains any accepted answer, 2+ https sources, story of 40 to 120 words, no em dashes.
+The meaning of each name must be supported by both the Wikipedia article and the Wiktionary entry, or be hedged. Supporting detail must be in the Wikipedia article. Tests: 30 entries, unique slugs, 3 clues, no clue contains any accepted answer, 2+ https sources, story of 40 to 120 words, no em dashes.
 
 ### Task 3: The page
 **Files (create):** `app/places/page.tsx`, `app/places/opengraph-image.tsx`, `components/places/PlaceGame.tsx`, `components/places/PlaceGame.test.tsx`, `lib/places/storage.ts` plus test, `lib/places/client.ts` plus test.
