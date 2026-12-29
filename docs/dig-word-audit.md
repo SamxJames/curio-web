@@ -208,7 +208,7 @@ Fresh lists, same dictionary dump. "Refused" is the share of fair guesses.
 | Theme fossil candidates with a readable fact | 1,064 of 3,249 (33%) | 2,789 of 3,379 (83%) |
 | Fossils with a readable fact, 45 local days from each version | 122 of 315 (39%) | 311 of 315 (99%) |
 
-**Read the 0.4% with care.** The same AI wrote the new hold-out and the hand-picked lists, so both hold the words that come to its mind. The rule changes alone only took that hold-out to 6.1%; the hand-picked lists did the rest. The first hold-out was written separately, so 7.5% is the safer guess at what is left. Only the admin page's refused guesses show what real players type.
+**Read the 0.4% with care.** The same AI wrote the new hold-out and the hand-picked lists, so both hold the words that come to its mind. The rule changes and language fixes alone only took that hold-out to 6.1%; the hand-picked lists did the rest. The first hold-out was written separately, so 7.5% is the safer guess at what is left. Only the admin page's refused guesses show what real players type.
 
 **The 99% is a best case.** The local builds started with no fossil history and used stand-in page views, because Wikimedia rate-limits the sandbox. Page views only order the fossils inside a quality group.
 
