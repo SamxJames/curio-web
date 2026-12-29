@@ -34,6 +34,12 @@ export function fossilsResting(lastUsed: Map<string, string>, date: string, cd: 
   return new Set([...lastUsed].filter(([, used]) => Math.abs(daysBetween(used, date)) < cd.fossilDays).map(([w]) => w));
 }
 
+/** The fossils other prompts used within fossilDays of `date`. A preference only: chooseFossil falls back to them,
+ * so they never cost a prompt its turn. */
+export function fossilsElsewhere(promptId: string, date: string, history: HistoryDay[], cd: Cooldowns = COOLDOWNS): Set<string> {
+  return new Set(history.filter((h) => Math.abs(daysBetween(h.date, date)) < cd.fossilDays).flatMap((h) => h.prompts.filter((p) => p.id !== promptId).map((p) => p.fossil)));
+}
+
 /** Free to run on `date`: off its cooldowns, and with at least one fossil that is not resting. The caller
  * passes the fossils the prompt could really use (build.ts counts candidates that have a fact to show).
  * The spare-pool alarm counts these. Cooldowns alone used to count a prompt with no fossil left as spare. */

@@ -9,7 +9,6 @@
 // drawn prompt with no fossil left wastes the salt); without it the draw skips such prompts, as build.ts does now.
 // --start <date> sets the first simulated day (default 2026-12-01).
 // A paused base prompt takes its letter variants with it. Prints counts and ids: keep the output out of public logs.
-import { readFileSync } from "node:fs";
 import path from "node:path";
 import { WORDS } from "../../../lib/words";
 import { createFetcher } from "../../demand/http";
@@ -18,6 +17,7 @@ import { loadOewn } from "../sources/oewn";
 import { readCompact } from "../sources/compact";
 import { fetchWikidataLabels } from "../sources/wikidata";
 import { indexWiktionary } from "../wiktionary";
+import { loadBlocklist } from "../blocklist";
 import { loadCatalogue, rootId } from "../catalogue";
 import { letterVariants, wikidataThemeCandidates, wordnetThemes, type Candidate } from "../themes";
 import { originCandidates } from "../origins";
@@ -36,7 +36,7 @@ async function main() {
   const paused = new Set((flag(args, "--pause") ?? "").split(",").filter(Boolean));
   const zipf = loadWordfreq(path.join(data, "wordfreq", "large_en.msgpack.gz"));
   const wn = loadOewn(path.join(data, "oewn", "english-wordnet-2025.xml.gz"));
-  const blocked = new Set(readFileSync(path.join(data, "ldnoobw", "en.txt"), "utf8").split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter(Boolean));
+  const blocked = loadBlocklist(data);
   const index = await indexWiktionary(readCompact(path.join(data, "derived", "en-compact.jsonl")), blocked);
   const cat = loadCatalogue(flag(args, "--catalogue"));
   const wd: { theme: (typeof cat.wikidataThemes)[number]; labels: Set<string> }[] = [];

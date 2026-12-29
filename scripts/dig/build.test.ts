@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bufferDaysFrom, datesToBuild, guardedAdjudication, heartbeatProblem, resolveSeedSalt, summaryLines } from "./build";
+import { bufferDaysFrom, datesToBuild, guardedAdjudication, heartbeatProblem, resolveSeedSalt, summaryLines, needsRetier } from "./build";
 
 describe("datesToBuild", () => {
   it("returns every unbuilt date from today to today + target - 1, earliest first", () => {
@@ -115,5 +115,15 @@ describe("supply lines in the summary", () => {
     const lines = summaryLines(base);
     expect(lines).toContain("Buffer: 45 days. Spare pool: 29 themes, 14 origins");
     expect(lines.some((l) => l.startsWith("Forecast"))).toBe(false);
+  });
+});
+
+describe("needsRetier", () => {
+  const m = { v: 1 as const, lastRun: "x", days: { "2027-01-05": [] }, poolThemes: 0, poolOrigins: 0 };
+  it("is due once: for a manifest with days and no record of it", () => {
+    expect(needsRetier(m)).toBe(true);
+    expect(needsRetier({ ...m, retiered: "2027-01-04" })).toBe(false);
+    expect(needsRetier({ ...m, days: {} })).toBe(false);
+    expect(needsRetier(null)).toBe(false);
   });
 });

@@ -1,7 +1,6 @@
 import { normalizeKey } from "../../lib/dig/normalize";
 import { buildLookup, checkGuess } from "../../lib/dig/match";
 import { decodeDay, encodeDay } from "../../lib/dig/payload";
-import { tierFromZipf } from "../../lib/dig/score";
 import { historyFromManifest } from "../../lib/dig/keys";
 import type { DigDayPlain } from "../../lib/dig/types";
 import type { JudgeReason } from "../../lib/dig/verdicts";
@@ -9,6 +8,7 @@ import { daysBetween } from "./assemble";
 import { buildGuard, hasBlockedWord } from "./answers";
 import type { DigSink } from "./sink";
 import { ACCEPTED_CAP, type Candidate } from "./themes";
+import { tierOf } from "./tiers";
 import { fossilTypoCollides, MAX_DAY_CHARS } from "./validate";
 
 type JudgeCtx = { lexicon: Set<string>; usable: (w: string) => boolean; blocked: Set<string> };
@@ -134,7 +134,7 @@ export async function adjudicate(
         // Never shadow: a word that already matches this prompt's answer, alias or plural key is not added.
         // The lookup is rebuilt per word, so two new words in one run cannot shadow each other.
         if (checkGuess(buildLookup(p), w).kind === "match") continue;
-        p.answers.push([w, tierFromZipf(ctx.zipf.get(w)), 0]);
+        p.answers.push([w, tierOf(candidates.get(p.id)!, w, ctx.zipf), 0]);
         const guard = p.guard;
         p.guard = buildGuard(p.answers.map((a) => a[0]), p.aliases, ctx.guardLexicon);
         // The validator's rule holds for amended days too: no answer one typo from the fossil.

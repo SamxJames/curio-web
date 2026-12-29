@@ -1,6 +1,8 @@
 import { ancestors, domainLemmas, domainSynsets, hyponymLemmas, hyponymSynsets, type Wordnet } from "./sources/oewn";
 import { isBlocked, type Catalogue, type WikidataTheme } from "./catalogue";
-import { usableWord, type WiktionaryIndex } from "./wiktionary";
+import type { Tier } from "../../lib/dig/types";
+import { estimatedZipf } from "./tiers";
+import { showableWord, usableWord, type WiktionaryIndex } from "./wiktionary";
 
 export type Candidate = {
   id: string;
@@ -23,6 +25,10 @@ export type Candidate = {
   /** Normalised keys that are accepted but never shown (the catalogue's hiddenAnswers): kept out of core, so
    * out of reveals and fossils. Repair hides them on unplayed days. */
   hidden?: Set<string>;
+  /** Normalised keys of the catalogue's hand-picked answers for this prompt: they beat the general blocklist. */
+  handPicked?: Set<string>;
+  /** Hand-set tiers by normalised key (the catalogue's tierOverrides); every other word's tier comes from its frequency. */
+  tiers?: Map<string, Tier>;
   /** Everyday members of a kind-of theme ("potato" for vegetables): always accepted unless
    * blocklisted, and the floor rejects a prompt that is missing one. */
   obvious?: string[];
@@ -131,10 +137,22 @@ export function obviousMembers(wn: Wordnet, index: WiktionaryIndex, zipf: Map<st
   }).sort();
 }
 
-function capAccepted(core: string[], others: Iterable<string>, zipf: Map<string, number>): string[] {
+/** The frequency table has no phrases, so they used to sort last and the cap cut them first ("polar bear", "T-shirt").
+ * The most ordinary ones now come in on top of the cap instead of pushing out single words ("kestrel"). A ceiling,
+ * because a day file has a size limit (MAX_DAY_CHARS). */
+export const PHRASE_EXTRA = 150;
+export function everydayPhrases(words: string[], kept: ReadonlySet<string>, index: WiktionaryIndex, zipf: Map<string, number>): string[] {
+  // Things, not sayings: "pour out one's soul" is filed under Emotions.
+  return words.filter((w) => !kept.has(w) && /[ -]/.test(w) && index.info.get(w)?.noun && !/\b(one|someone)'s\b/.test(w)).map((w) => [w, estimatedZipf(w, zipf) ?? 0] as const)
+    .filter(([, z]) => z >= 3).sort((a, b) => b[1] - a[1]).slice(0, PHRASE_EXTRA).map(([w]) => w);
+}
+
+function capAccepted(core: string[], others: Iterable<string>, index: WiktionaryIndex, zipf: Map<string, number>): string[] {
   const coreSet = new Set(core);
-  const rest = [...new Set(others)].filter((w) => !coreSet.has(w)).sort((a, b) => (zipf.get(b) ?? 0) - (zipf.get(a) ?? 0));
-  return [...core, ...rest].slice(0, Math.max(ACCEPTED_CAP, core.length));
+  const rest = [...new Set(others)].filter((w) => !coreSet.has(w))
+.sort((a, b) => (zipf.get(b) ?? 0) - (zipf.get(a) ?? 0));
+  const kept = [...core, ...rest].slice(0, Math.max(ACCEPTED_CAP, core.length));
+  return [...kept, ...everydayPhrases(rest, new Set(kept), index, zipf)];
 }
 
 export function wordnetThemes(
@@ -169,7 +187,7 @@ export function wordnetThemes(
     for (const extra of cat.extraCategories?.[name] ?? []) index.categories.get(extra)?.forEach((w) => wiktionary.add(w));
     const senseIds = a.via === "kind-of" ? hyponymSynsets(wn, [a.id]) : domainSynsets(wn, [a.id]);
     const wnSet = a.via === "kind-of" ? hyponymLemmas(wn, [a.id]) : domainLemmas(wn, [a.id]);
-    const core = [...wiktionary].filter((w) => wnSet.has(w) && usable(w)).sort();
+    const core = [...wiktionary].filter((w) => wnSet.has(w) && showableWord(index, zipf, w)).sort();
     if (core.length > OVER_BROAD) continue;
     // Every animal is not a baby animal: a broad theme accepts only its category's words.
     // A category word WordNet files elsewhere still counts ("tulip" sits under lilies, not flowers, and "sad" is
@@ -182,7 +200,7 @@ export function wordnetThemes(
     const obvious = kindOf && !a.broad ? obviousMembers(wn, index, zipf, wnSet, senseIds) : [];
     const c: Candidate = {
       id: `theme:${slugify(name)}`, base: `theme:${slugify(name)}`, kind: "theme",
-      text: themeText(name, a.via, cat.renames), core, accepted: capAccepted(core, [...others, ...obvious], zipf),
+      text: themeText(name, a.via, cat.renames), core, accepted: capAccepted(core, [...others, ...obvious], index, zipf),
       sources: [wiktionary, wnSet], anchor: a.id, senseIds, ancestors: ancestors(wn, a.id), languages: [],
       obvious,
     };
@@ -231,10 +249,10 @@ export function wikidataThemeCandidates(
   return themes.map(({ theme, labels }) => {
     const wiktionary = new Set<string>();
     for (const name of theme.wiktionary) index.categories.get(name)?.forEach((w) => wiktionary.add(w));
-    const core = [...labels].filter((w) => usable(w) && index.info.get(w)!.noun).sort();
+    const core = [...labels].filter((w) => showableWord(index, zipf, w) && index.info.get(w)!.noun).sort();
     return {
       id: theme.id, base: theme.id, kind: "theme" as const, text: theme.text, core,
-      accepted: capAccepted(core, [...wiktionary].filter(usable), zipf),
+      accepted: capAccepted(core, [...wiktionary].filter(usable), index, zipf),
       sources: [labels, wiktionary], anchor: `wikidata:${theme.qid}`, senseIds: null, ancestors: new Set<string>(), languages: [],
     };
   });

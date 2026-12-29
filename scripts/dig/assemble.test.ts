@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { assignFamilies, COOLDOWNS, daysBetween, drawablePools, forecastSupply, fossilsResting, isEligible, isFree, lastFossilUse, overlapRatio, pickDay, sameFamily, type HistoryDay } from "./assemble";
+import { assignFamilies, COOLDOWNS, daysBetween, drawablePools, forecastSupply, fossilsElsewhere, fossilsResting, isEligible, isFree, lastFossilUse, overlapRatio, pickDay, sameFamily, type HistoryDay } from "./assemble";
 import type { Candidate } from "./themes";
 
 const mk = (id: string, kind: "theme" | "origin", core: string[], over: Partial<Candidate> = {}): Candidate => ({
   id, base: id, kind, text: id, core, accepted: core, sources: [], anchor: id, senseIds: null, ancestors: new Set(), languages: kind === "origin" ? [id] : [], ...over,
 });
 const words = (prefix: string, n: number) => Array.from({ length: n }, (_, i) => `${prefix}${i}`);
+
+describe("fossilsElsewhere", () => {
+  const history: HistoryDay[] = [
+    { date: "2026-12-01", prompts: [{ id: "theme:insects", base: "theme:insects", fossil: "bedbug" }, { id: "theme:birds", base: "theme:birds", fossil: "chough" }] },
+    { date: "2026-07-01", prompts: [{ id: "theme:insects", base: "theme:insects", fossil: "katydid" }] },
+  ];
+  it("lists the fossils other prompts used in the last four months, not the prompt's own", () => {
+    expect(fossilsElsewhere("theme:arthropods:b", "2026-12-20", history)).toEqual(new Set(["bedbug", "chough"]));
+    expect(fossilsElsewhere("theme:insects", "2026-12-20", history)).toEqual(new Set(["chough"]));
+  });
+});
 
 describe("cooldowns", () => {
   const history: HistoryDay[] = [{ date: "2026-12-01", prompts: [{ id: "theme:birds:c", base: "theme:birds", fossil: "chough" }, { id: "origin:arabic", base: "origin:arabic", fossil: "alembic", languages: ["Arabic"] }] }];

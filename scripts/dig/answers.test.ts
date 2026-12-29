@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseOewn } from "./sources/oewn";
 import { indexWiktionary } from "./wiktionary";
-import { buildAliases, buildGuard, counts, dedupeByKey, dropBlocked, finishCandidate, floorProblems, fossilCandidates } from "./answers";
+import { buildAliases, buildGuard, counts, dedupeByKey, dropBlocked, finishCandidate, floorProblems, fossilCandidates, refusedWord } from "./answers";
+import { WITHHELD } from "../../lib/dig/withheld";
 import type { Catalogue } from "./catalogue";
 import type { Candidate } from "./themes";
 
@@ -18,6 +19,11 @@ describe("counts and floor", () => {
   it("counts easy (Zipf ≥ 3.5) and rare (< 2.3 or missing) answers", () => {
     const zipf = new Map([["apple", 4.5], ["lemon", 3.6], ["quince", 2.0]]);
     expect(counts(cand(["apple", "lemon", "quince", "medlar"]), zipf)).toEqual({ core: 4, easy: 2, rare: 2, common: 1 });
+  });
+  it("judges rare by frequency alone, so new phrase tiers and hand-set answers close no prompt", () => {
+    const zipf = new Map([["kiwi", 3.4], ["fruit", 4.6], ["ugli", 1.2], ["date", 5]]);
+    const c = cand(["kiwi fruit", "ugli"], { tiers: new Map([["ugli", "common" as const]]) });
+    expect(counts(c, zipf)).toEqual({ core: 2, easy: 1, rare: 2, common: 0 });
   });
   it("explains why a small prompt fails", async () => {
     const index = await indexWiktionary([], new Set());
@@ -48,6 +54,14 @@ describe("fossilCandidates", () => {
     );
     const zipf = new Map([["apple", 4.5], ["lemon", 2.0], ["keel", 1.9]]);
     expect(fossilCandidates(cand(["apple", "lemon", "keel"]), { wn, index, zipf })).toEqual(["lemon"]);
+  });
+  it("skips a word that only repeats the prompt (lemon for \"Name a lemon\"), and one the catalogue calls easy", async () => {
+    const index = await indexWiktionary(["lemon", "citron"].map((w) => ({ w, pos: "noun", t: [], c: [], g: [], e: [], f: [], n: 1, et: "" })), new Set());
+    const c = (over: Partial<Candidate>) => cand(["lemon", "citron"], { senseIds: null, ...over });
+    const zipf = new Map([["lemon", 2.0], ["citron", 1.5]]);
+    expect(fossilCandidates(c({}), { wn, index, zipf })).toEqual(["lemon", "citron"]);
+    expect(fossilCandidates(c({ id: "theme:lemons:l", text: "Name a lemon beginning with L" }), { wn, index, zipf })).toEqual(["citron"]);
+    expect(fossilCandidates(c({ tiers: new Map([["lemon", "common"]]) }), { wn, index, zipf })).toEqual(["citron"]);
   });
   it("stays strict for fossils: any offensive sense rules a word out, even one usable as an answer", async () => {
     // The fossil is shown to every player, so the lenient answer rule doesn't apply to it.
@@ -155,6 +169,28 @@ describe("finishCandidate (audit fixes: hand-picked, excluded, hidden and junk w
     const golf = cand(["tee"], { id: "theme:golf", base: "theme:golf", accepted: ["tee", "up", "but"] });
     const c = finishCandidate(golf, { ...(await ctx({ extraAnswers: { "theme:golf": ["up"] } })), extras: { "theme:golf": ["but"] } });
     expect(c.accepted).toEqual(["tee", "up", "but"]);
+  });
+
+  it("accepts a hand-picked answer the blocklist would refuse (cock, coal tit), without ever showing it", async () => {
+    const birds = cand(["robin", "cock"], { id: "theme:birds", base: "theme:birds", accepted: ["robin", "cock", "blue tit"] });
+    const c = finishCandidate(birds, { ...(await ctx({ extraAnswers: { "theme:birds": ["cock", "coal tit"] } })), blocked: new Set(["cock", "tit"]) });
+    expect(c.accepted).toEqual(["robin", "cock", "coal tit"]); // "blue tit" was not hand-picked here
+    expect(c.core).toEqual(["robin"]);
+    expect(refusedWord("coal tit", new Set(["tit"]), c.handPicked)).toBe(false);
+    // Only for the prompt it was picked for.
+    const fish = finishCandidate(cand(["cod"], { id: "theme:fish", base: "theme:fish", accepted: ["cod", "cock"] }), { ...(await ctx({ extraAnswers: { "theme:birds": ["cock"] } })), blocked: new Set(["cock"]) });
+    expect(fish.accepted).toEqual(["cod"]);
+  });
+
+  it("never lets a hand-picked answer or an adjudicated one beat our own withheld words", async () => {
+    const c = finishCandidate(cand(["robin"]), { ...(await ctx({ extraAnswers: { "theme:fruits": ["hentai"] } })), extras: { "theme:fruits": ["lolicon"] }, blocked: new Set(WITHHELD) });
+    expect(c.accepted).toEqual(["robin"]);
+  });
+
+  it("carries the catalogue's hand-set tiers, for a letter variant too", async () => {
+    const tierOverrides = { "theme:cocktails": { common: ["piña colada", "negroni"], familiar: ["bellini"] } };
+    const c = finishCandidate(cand([], { id: "theme:cocktails:n", base: "theme:cocktails" }), await ctx({ tierOverrides }));
+    expect(c.tiers).toEqual(new Map([["pinacolada", "common"], ["negroni", "common"], ["bellini", "familiar"]]));
   });
 
   it("still applies the blocklist and one spelling per key", async () => {

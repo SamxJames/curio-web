@@ -3,8 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseOewn } from "./sources/oewn";
 import type { CompactEntry } from "./sources/compact";
-import { indexWiktionary, usableWord } from "./wiktionary";
-import { letterVariants, slugify, themeText, unknownExtraCategories, wordnetThemes, type Candidate } from "./themes";
+import { indexWiktionary, showableWord, usableWord } from "./wiktionary";
+import { everydayPhrases, letterVariants, slugify, themeText, unknownExtraCategories, wordnetThemes, type Candidate } from "./themes";
 import type { Catalogue } from "./catalogue";
 
 const wn = parseOewn(readFileSync(path.join(__dirname, "fixtures/oewn-mini.xml"), "utf8"));
@@ -170,6 +170,56 @@ describe("extraCategories (audit fix 2)", () => {
     expect(fruit.core).not.toContain("sloe");
     expect(fruit.sources[0].has("sloe")).toBe(true); // so adjudication can accept from it
     expect(unknownExtraCategories(joined, idx)).toEqual(["No such category"]);
+  });
+});
+
+describe("who may see a word", () => {
+  const none = new Map<string, number>();
+  it("accepts a word with as many clean senses as rude ones (cougar, python), but does not show it", async () => {
+    const idx = await indexWiktionary([entry("cougar", ["Felids"], { g: ["derogatory"], n: 2, k: 1, b: 1, l: 1 })], new Set());
+    expect(usableWord(idx, none, "cougar")).toBe(true);
+    expect(showableWord(idx, none, "cougar")).toBe(false);
+    expect(idx.info.get("cougar")?.strictOffensive).toBe(true); // and never the fossil
+  });
+
+  it("never shows a word filed under an adult category, matching the category's whole name", async () => {
+    const idx = await indexWiktionary([
+      entry("eroge", ["Japanese pornography", "Video games"], { l: 1, k: 1 }),
+      entry("aciniform", ["Grapevines"], { l: 1, k: 1 }), entry("merlot", ["Grape cultivars"], { l: 1, k: 1 }),
+      entry("lemon", ["Erotic literature", "Fruits"], { n: 13, l: 1, k: 13 }), // an ordinary word with one rude corner
+      entry("oyakodon", ["Japanese pornography", "Foods"], { n: 2, l: 1, k: 2 }), // a meal first
+      entry("strawberry", ["Prostitution", "Berries"], { l: 1, k: 1 }),
+    ], new Set());
+    expect(showableWord(idx, none, "eroge")).toBe(false);
+    for (const w of ["aciniform", "merlot", "lemon", "oyakodon", "strawberry"]) expect(showableWord(idx, none, w), w).toBe(true);
+  });
+
+  it("accepts capitalised nouns and phrases of three or four words when typed, never names or sayings, and shows none of them", async () => {
+    const idx = await indexWiktionary([
+      entry("Komodo dragon", ["Reptiles"]), entry("China", ["Countries"], { pos: "name" }), entry("AK", ["Firearms"]),
+      entry("hole in one", ["Golf"]), entry("throw someone a curve", ["Baseball"], { pos: "verb" }),
+    ], new Set());
+    expect([...idx.info.keys()].sort()).toEqual(["hole in one", "komodo dragon"]);
+    for (const w of idx.info.keys()) { expect(usableWord(idx, none, w)).toBe(true); expect(showableWord(idx, none, w)).toBe(false); }
+  });
+
+  it("takes the lower-case word over its capitalised twin, whichever comes first", async () => {
+    const lower = entry("shanghai", ["Crime"], { pos: "verb" }), upper = entry("Shanghai", ["Chickens"], { c: ["en:Chickens", "English terms derived from Mandarin"] });
+    for (const order of [[lower, upper], [upper, lower]]) {
+      const idx = await indexWiktionary(order, new Set());
+      expect(idx.info.get("shanghai")?.proper).toBe(false);
+      expect(idx.categories.get("Chickens")?.has("shanghai") ?? false).toBe(false);
+      expect(idx.originCategory.get("Mandarin")?.has("shanghai") ?? false).toBe(false);
+    }
+  });
+});
+
+describe("everydayPhrases", () => {
+  it("brings back the ordinary phrases the cap cut, and no sayings", async () => {
+    const idx = await indexWiktionary([entry("polar bear", []), entry("snow leopard", []), entry("blow one's top", []), entry("bear up", [], { pos: "verb" })], new Set());
+    const zipf = new Map([["polar", 4.0], ["bear", 5.0], ["snow", 4.8], ["blow", 4.7], ["top", 5.6], ["up", 6.5]]); // "leopard" is not in the table
+    expect(everydayPhrases(["polar bear", "snow leopard", "blow one's top", "bear up", "kestrel"], new Set(), idx, zipf)).toEqual(["polar bear"]);
+    expect(everydayPhrases(["polar bear"], new Set(["polar bear"]), idx, zipf)).toEqual([]);
   });
 });
 

@@ -1,0 +1,137 @@
+# Dig word audit: SECOND HOLD-OUT, written 28 December 2026 before any word-bank change and before opening any
+# answer list or the catalogue's hand-picked words. Never use its misses to choose what to add.
+# Every guess is one a British or American adult could fairly type; "!" marks a guess that should be refused.
+# Fair/unfair was fixed when this was written, so "unfair refusal" = any guess without "!" that is not accepted.
+origin:arabic | admiral, sofa, ghoul, lemon, giraffe, zenith, algorithm, hummus, falafel, harem, mattress, alcove, saffron, !pasta
+origin:chinese | tofu, wok, ketchup, feng shui, kung fu, tai chi, lychee, tea, kowtow, wonton, bok choy, dim sum, !kimono
+origin:dutch | cookie, yacht, boss, landscape, coleslaw, waffle, easel, skipper, brandy, stoop, gin, decoy, !pretzel
+origin:german | doppelganger, schadenfreude, delicatessen, noodle, zeitgeist, wanderlust, hamster, lager, schnitzel, glockenspiel, kitsch, dollar, !croissant
+origin:group:americas | tomato, chocolate, avocado, chilli, guacamole, llama, condor, puma, jaguar, tobacco, skunk, moose, kayak, !kangaroo
+origin:group:india | curry, bungalow, shampoo, jungle, chutney, pyjamas, guru, yoga, bangle, loot, thug, dungarees, mango, !sushi
+origin:group:pacific | taboo, ukulele, hula, aloha, sarong, bamboo, boondocks, mana, luau, wiki, yo-yo, orangutan, !tundra
+origin:group:scandinavian | ski, ombudsman, smorgasbord, fjord, hygge, saga, geyser, slalom, troll, lemming, egg, window, tungsten, !balalaika
+origin:hebrew | kosher, rabbi, amen, cherub, messiah, behemoth, sabbath, leviathan, jubilee, camel, satan, kibbutz, !harem
+origin:hindi | chutney, shampoo, bandana, cheetah, cot, dinghy, juggernaut, veranda, jungle, samosa, raita, sari, !kebab
+origin:irish | galore, whiskey, slogan, shamrock, brogue, colleen, bog, hooligan, smithereens, ceilidh, shillelagh, poteen, !haggis
+origin:italian | broccoli, balcony, umbrella, volcano, studio, ballot, lasagne, espresso, soprano, zucchini, gelato, solo, !tapas
+origin:japanese | tycoon, origami, teriyaki, haiku, samurai, ninja, manga, futon, ramen, geisha, sake, kimono, !pho
+origin:malay | amok, ketchup, bamboo, orangutan, gong, rattan, cockatoo, paddy, sarong, compound, satay, gecko, !maize
+origin:middle-dutch | skipper, deck, luck, pickle, snack, wagon, drum, loiter, bulwark, brake, clock, groove, !opera
+origin:old-norse | knife, sky, egg, window, husband, anger, ugly, skirt, berserk, ransack, law, cake, skull, !yoghurt
+origin:persian | bazaar, caravan, kiosk, shawl, checkmate, chess, khaki, kebab, scarlet, naan, magic, candy, !sauna
+origin:portuguese | marmalade, molasses, cobra, albino, flamingo, dodo, breeze, mandarin, buffalo, samba, caste, mango, !vodka
+origin:russian | vodka, tsar, bolshevik, mammoth, sputnik, gulag, troika, cosmonaut, steppe, samovar, blini, intelligentsia, !schnapps
+origin:sanskrit | karma, yoga, guru, avatar, mantra, nirvana, sugar, jungle, crimson, sutra, chakra, mandala, juggernaut, !tornado
+origin:scottish-gaelic | loch, glen, clan, whisky, slogan, bard, cairn, ptarmigan, bog, plaid, sporran, claymore, !leprechaun
+origin:spanish | mosquito, tornado, vanilla, guitar, patio, cafeteria, canyon, macho, embargo, vigilante, guerrilla, tortilla, stampede, !cappuccino
+theme:alcoholic-beverages | wine, beer, vodka, champagne, gin and tonic, cider, port, whisky, tequila, baileys, stout, mead, sambuca, !lemonade
+theme:animal-body-parts | wing, beak, paw, claw, fin, trunk, horn, antler, whiskers, udder, shell, gills, !finger ring
+theme:architecture | column, beam, arch, facade, vault, buttress, skyscraper, porch, blueprint, dome, staircase, floor plan, !banana
+theme:art | sketch, watercolour, sculpture, mural, impressionism, oil paint, charcoal, abstract, still life, exhibition, clay, landscape, !carburettor
+theme:arthropods | spider, crab, lobster, scorpion, ant, butterfly, centipede, prawn, beetle, wasp, tarantula, woodlouse, !slug
+theme:arthropods:b | bee, beetle, butterfly, bumblebee, black widow, barnacle, bluebottle, bed bug, blowfly, brown recluse, !bat
+theme:arthropods:m | mosquito, moth, millipede, mite, mantis, midge, mayfly, monarch butterfly, money spider, meal moth, !mouse
+theme:baby-animals | puppy, kitten, calf, lamb, foal, cub, piglet, chick, duckling, tadpole, joey, fawn, gosling, !dachshund
+theme:baseball | home run, shortstop, umpire, outfield, inning, strike, mitt, dugout, pitcher, grand slam, foul ball, world series, !try line
+theme:baseball:b | bat, bunt, base, ball, batter, bullpen, balk, baseline, batting average, bases loaded, !biscuit
+theme:beverages | cola, orange juice, hot chocolate, lemonade, smoothie, espresso, green tea, rum, water, milkshake, ginger ale, kombucha, squash, !toast
+theme:beverages:s | sherry, smoothie, stout, sake, soda, sangria, scotch, squash, sprite, shandy, sambuca, sports drink, !soup spoon
+theme:birds | robin, magpie, blue tit, seagull, kingfisher, ostrich, flamingo, barn owl, hummingbird, kestrel, chicken, swan, wren, !bat
+theme:birds:c | crow, canary, cuckoo, cockatoo, chaffinch, crane, cormorant, condor, chicken, cardinal, chickadee, cockatiel, !cat
+theme:birds:p | parrot, pigeon, penguin, puffin, peacock, pelican, pheasant, partridge, parakeet, ptarmigan, plover, peregrine, !pterodactyl
+theme:bodily-fluids | blood, sweat, tears, saliva, urine, mucus, bile, snot, pus, phlegm, plasma, wee, !water bottle
+theme:body-parts | elbow, knee, shoulder, eyebrow, big toe, stomach, liver, spine, ankle, belly button, forehead, thumb, nostril, !sock
+theme:body-parts:t | toe, thumb, tongue, tooth, thigh, throat, tonsils, torso, tummy, temple, trachea, toenail, tibia, !tail light
+theme:books | bible, dictionary, atlas, cookbook, thriller, diary, encyclopedia, textbook, manual, thesaurus, hardback, paperback, !newspaper stand
+theme:buildings | house, church, school, hospital, library, barn, castle, hotel, theatre, block of flats, cathedral, supermarket, museum, !river
+theme:buildings-and-structures | bridge, lighthouse, pub, cottage, shed, dam, stadium, petrol station, factory, windmill, town hall, cinema, shopping centre, !forest
+theme:buildings-and-structures:b | barn, bridge, bungalow, bank, bakery, barracks, bus shelter, bandstand, basilica, bar, brewery, boathouse, !beach
+theme:buildings-and-structures:c | church, castle, cottage, cathedral, chapel, cinema, cabin, courthouse, college, casino, clock tower, conservatory, community centre, !cloud
+theme:buildings-and-structures:p | palace, pub, prison, pyramid, pier, pagoda, pavilion, penthouse, parliament, petrol station, primary school, pizzeria, !pond
+theme:buildings-and-structures:s | school, shed, stable, skyscraper, stadium, synagogue, supermarket, shop, station, silo, semi-detached house, shopping mall, !stream
+theme:canids | dog, wolf, fox, jackal, coyote, dingo, poodle, labrador, grey wolf, arctic fox, husky, beagle, !hyena
+theme:card-games | poker, snap, bridge, rummy, blackjack, solitaire, whist, uno, old maid, gin rummy, cribbage, crazy eights, top trumps, !chess
+theme:carnivores | lion, tiger, wolf, bear, hyena, cat, polar bear, weasel, leopard, fox, cheetah, otter, dog, !cow
+theme:clothing | jumper, jeans, dress, coat, tie, hoodie, scarf, knickers, cardigan, waistcoat, dressing gown, leggings, bra, !necklace box
+theme:clothing:c | coat, cardigan, cap, chinos, cape, corset, cloak, cravat, cufflinks, crop top, camisole, cargo pants, !cupboard
+theme:clothing:s | shirt, skirt, socks, shorts, scarf, suit, sweater, shoes, sweatshirt, swimsuit, stockings, slippers, school uniform, !sofa
+theme:clothing:t | trousers, tie, tights, top, tuxedo, trainers, tracksuit, tank top, thong, trench coat, tutu, toga, tiara, !table
+theme:cocktails | mojito, margarita, martini, cosmopolitan, daiquiri, bloody mary, old fashioned, manhattan, mai tai, tequila sunrise, moscow mule, whisky sour, !coffee
+theme:colors | red, teal, navy blue, magenta, turquoise, beige, cream, burgundy, lilac, gold, maroon, sky blue, lime green, !spicy
+theme:condiments | ketchup, mayo, mustard, brown sauce, relish, hot sauce, vinegar, tartare sauce, soy sauce, horseradish, chutney, bbq sauce, !bread
+theme:containers | box, bucket, jug, bottle, suitcase, vase, tupperware, basket, lunch box, bin, barrel, crate, wallet, !hammer
+theme:containers:c | cup, can, crate, carton, chest, casserole dish, cardboard box, cool box, canister, cask, carrier bag, coffin, !carpet
+theme:containers:p | pot, pouch, purse, pail, packet, pan, plastic bag, punnet, paint tin, pocket, pitcher, pencil case, !pillow
+theme:containers:s | sack, suitcase, saucepan, satchel, shopping bag, skip, safe, sink, storage box, sandwich box, sachet, shoe box, !sandal
+theme:criminals | thief, burglar, murderer, arsonist, robber, mugger, fraudster, pickpocket, gangster, drug dealer, serial killer, hacker, kidnapper, !judge
+theme:currency | dollar, pound, euro, yen, peso, rupee, franc, krona, dinar, pound sterling, rand, dogecoin, penny, !cheque book
+theme:cuts-of-meat | sirloin, ribeye, brisket, rump, fillet, pork chop, t-bone, lamb shank, bacon, drumstick, ribs, chicken breast, gammon, !tofu
+theme:dairy-products | milk, cheese, butter, yoghurt, cream, cheddar, sour cream, cottage cheese, clotted cream, ghee, skimmed milk, whey, !eggs
+theme:dance | waltz, tango, ballet, salsa, foxtrot, breakdancing, tap dancing, line dancing, jive, charleston, macarena, cha cha, quickstep, !sprint
+theme:emotions | happiness, anger, sadness, fear, joy, jealousy, love, guilt, excited, bored, grief, anxiety, frustrated, !elbow
+theme:equids | horse, donkey, zebra, mule, pony, stallion, mare, foal, shire horse, clydesdale, thoroughbred, racehorse, !camel
+theme:fabrics | cotton, silk, denim, wool, linen, velvet, polyester, tweed, lace, nylon, corduroy, leather, tartan, !brick
+theme:family-members | mum, brother, grandma, uncle, cousin, stepmum, mother-in-law, nephew, daughter, great aunt, twin, husband, nan, !plumber
+theme:fasteners | screw, nail, button, zip, zipper, bolt, paperclip, buckle, clip, safety pin, press stud, shoelace, staple, !spanner
+theme:felids | lion, tiger, cheetah, jaguar, leopard, lynx, puma, domestic cat, siamese, bobcat, snow leopard, ocelot, panther, !hyena
+theme:firearms | rifle, pistol, shotgun, revolver, machine gun, handgun, uzi, sniper rifle, musket, glock, airgun, assault rifle, !sword
+theme:fish | cod, salmon, tuna, goldfish, haddock, trout, shark, clownfish, mackerel, carp, sea bass, swordfish, eel, !dolphin
+theme:fish:s | salmon, sardine, shark, swordfish, sea bass, stingray, sturgeon, seahorse, snapper, sole, stickleback, sunfish, !seal
+theme:flowers | rose, daisy, daffodil, sunflower, orchid, lavender, bluebell, snowdrop, poppy, peony, carnation, forget-me-not, lily of the valley, !oak
+theme:footwear | trainers, boots, flip flops, high heels, wellies, loafers, slippers, crocs, sneakers, clogs, football boots, brogues, stilettos, !gloves
+theme:fruits | apple, banana, strawberry, kiwi, passion fruit, mango, blueberry, dragon fruit, satsuma, plum, watermelon, tomato, clementine, !carrot
+theme:functions | sine, cosine, tangent, logarithm, exponential, cubic, quadratic, linear, integral, party, wedding, derivative, !teapot
+theme:furniture | table, armchair, wardrobe, bookcase, sofa bed, coffee table, stool, desk, bunk bed, bedside table, filing cabinet, chest of drawers, beanbag, !carpet cleaner
+theme:games | chess, monopoly, hide and seek, tag, scrabble, cluedo, hopscotch, charades, minecraft, tic tac toe, darts, noughts and crosses, draughts, !teacup
+theme:gems | diamond, ruby, emerald, sapphire, opal, pearl, amethyst, topaz, garnet, jade, turquoise, amber, moonstone, !granite worktop
+theme:golf | par, birdie, bunker, putter, caddy, hole in one, fairway, green, driver, golf club, sand wedge, buggy, tiger woods, !goalkeeper
+theme:grasses | wheat, barley, rye, oats, rice, corn, pampas grass, sugar cane, maize, lemongrass, lawn, reed, !clover
+theme:hair | curly, blonde hair, wavy, fringe, ponytail, beard, moustache, bob, afro, dreadlocks, eyebrows, pubic hair, grey, !shoe
+theme:herbs | basil, thyme, coriander, parsley, rosemary, mint, dill, sage, chives, bay leaf, tarragon, lemon balm, cilantro, !salt
+theme:insects | ant, bee, wasp, ladybird, grasshopper, dragonfly, cockroach, earwig, moth, mosquito, daddy long legs, stick insect, flea, !spider
+theme:kitchenware | whisk, spatula, frying pan, grater, kettle, colander, rolling pin, tin opener, chopping board, ladle, plate, wooden spoon, peeler, !lawnmower
+theme:landforms | mountain, valley, hill, cliff, beach, peninsula, canyon, volcano, island, cave, glacier, sand dune, plateau, !motorway
+theme:liquids | water, milk, oil, petrol, juice, vinegar, paint, washing up liquid, mercury, lava, honey, wine, tea, !steam engine
+theme:liquids:s | sherry, syrup, sauce, smoothie, soda, stout, sap, squash, sunflower oil, soapy water, scotch, sake, !sand
+theme:logic | true, false, premise, argument, reason, paradox, fallacy, proof, deduction, if, or, not, therefore, !dinosaur
+theme:male-animals | bull, stag, ram, stallion, rooster, tomcat, drake, boar, buck, gander, cockerel, billy goat, dog, !ewe
+theme:mammals:d | dog, dolphin, deer, donkey, dormouse, dingo, dromedary, dugong, dachshund, duck-billed platypus, !duck
+theme:mammals:h | horse, hippo, hedgehog, hamster, human, hare, hyena, hippopotamus, humpback whale, howler monkey, highland cow, !hawk
+theme:mammals:s | sheep, squirrel, seal, sloth, skunk, shrew, sea lion, stoat, sperm whale, spider monkey, siberian tiger, springbok, !snake
+theme:measuring-instruments | ruler, thermometer, scales, tape measure, stopwatch, speedometer, barometer, protractor, clock, weighing scales, voltmeter, altimeter, !hammer
+theme:meats | beef, chicken, pork, lamb, turkey, venison, ham, bacon, duck, veal, sausage, salami, mince, !cheddar
+theme:metals | iron, gold, silver, copper, aluminium, tin, lead, zinc, titanium, platinum, nickel, bronze, stainless steel, !plastic
+theme:meteorology | rain, wind, isobar, cold front, barometer, high pressure, weather map, drizzle, cyclone, satellite, jet stream, climate, warm front, !trousers
+theme:music | melody, piano, chorus, song, rhythm, note, harmony, bass, orchestra, treble clef, tempo, album, violin, !hammer drill
+theme:music:c | chord, crescendo, chorus, choir, composer, conductor, crotchet, concerto, clef, cd, castanets, classical, !carrot
+theme:music:s | song, singer, symphony, sharp, scale, sonata, string, synth, staccato, solo, score, sheet music, semibreve, !spoonful
+theme:musical-genres | rock, jazz, hip hop, pop, blues, reggae, classical, heavy metal, techno, folk, punk, soul, house, !trumpet
+theme:musical-instruments | piano, guitar, violin, flute, trumpet, drums, saxophone, triangle, french horn, bagpipes, bass guitar, tambourine, recorder, !stereo speaker
+theme:musicians | drummer, pianist, guitarist, violinist, singer, conductor, flautist, cellist, beethoven, composer, bassist, trumpeter, busker, !dentist
+theme:nautical | anchor, port, starboard, mast, sail, deck, rudder, tack, crew, life jacket, bow, stern, knots, !runway
+theme:numbers | one, seven, twelve, hundred, million, zero, billion, dozen, forty two, thirteen, pi, trillion, half, !purple
+theme:numbers:t | two, three, ten, twelve, twenty, thirteen, thirty, thousand, trillion, twenty one, third, thirty six, !tree
+theme:percoid-fish | perch, bass, sea bass, snapper, mackerel, bream, angelfish, tuna, barramundi, grouper, red mullet, !salmon
+theme:phonetics | vowel, consonant, sound, stress, tone, schwa, diphthong, fricative, glottal stop, plosive, alphabet, voice, nasal, !microwave
+theme:reptiles | snake, lizard, crocodile, tortoise, turtle, alligator, gecko, iguana, chameleon, cobra, rattlesnake, dinosaur, bearded dragon, !frog
+theme:roads | motorway, street, avenue, lane, highway, cul-de-sac, dual carriageway, a road, bypass, roundabout, crescent, freeway, dirt track, !river
+theme:rocks | granite, limestone, marble, slate, sandstone, chalk, basalt, pebble, flint, boulder, pumice, coal, shale, !cotton
+theme:rooms | kitchen, bedroom, bathroom, living room, dining room, lounge, study, attic, conservatory, utility room, toilet, en suite, office, !garden gnome
+theme:shapes | circle, square, triangle, hexagon, star, cube, rectangle, oval, heart, diamond, parallelogram, sphere, pentagon, !fork
+theme:sound | bang, crash, whisper, scream, buzz, beep, music, noise, echo, thud, whistle, squeak, ringing, !silk
+theme:sports | rugby, tennis, golf, referee, goal, stadium, swimming, cricket, gymnastics, hockey, basketball, marathon, umpire, !lampshade
+theme:symbols | heart, star, cross, ampersand, hashtag, question mark, plus sign, dollar sign, arrow, peace sign, asterisk, equals, star of david, !kitchen
+theme:tools | hammer, saw, drill, spanner, screwdriver, pliers, chisel, wrench, axe, spirit level, crowbar, stanley knife, sandpaper, !pillow
+theme:tools:s | saw, spade, shovel, screwdriver, spanner, scissors, sander, sledgehammer, spirit level, secateurs, scythe, scalpel, spatula, !shoe
+theme:transport:c | car, coach, canoe, camel, cab, cable car, caravan, cruise ship, carriage, cart, chariot, convertible, !cushion
+theme:transport:s | ship, scooter, submarine, skateboard, sledge, speedboat, sailing boat, spaceship, segway, steam train, school bus, stagecoach, !shed
+theme:transport:t | train, tram, taxi, tractor, truck, tandem, tank, trolley, tricycle, tuk tuk, tube train, !tunnel vision
+theme:trees | oak, ash, willow, sycamore, silver birch, horse chestnut, palm tree, pine, beech, monkey puzzle, cherry, elm, christmas tree, !nettle
+theme:vegetables | carrot, potato, broccoli, cauliflower, peas, brussels sprouts, sweetcorn, spinach, leek, spring onion, courgette, sweet potato, runner bean, !banana
+theme:vehicles | car, bus, lorry, van, motorbike, bicycle, tractor, fire engine, ambulance, train, aeroplane, tank, jeep, !pavement
+theme:vehicles:b | bus, bike, bicycle, boat, bulldozer, buggy, bmw, barge, battleship, bin lorry, beetle, balloon, !boot room
+theme:vehicles:c | car, coach, caravan, cab, canoe, convertible, chariot, carriage, catamaran, combine harvester, chopper, cargo ship, !cabbage
+theme:vehicles:s | scooter, submarine, ship, suv, sports car, skateboard, snowplough, sledge, space shuttle, saloon, steamroller, speedboat, !sheep
+theme:watercraft | boat, ship, canoe, kayak, yacht, raft, dinghy, submarine, jet ski, rowing boat, hovercraft, gondola, cruise ship, !lorry
+theme:weather | rain, snow, wind, fog, hail, frost, lightning, cold, rainbow, heatwave, drizzle, blizzard, cloudy, !homework
+theme:woods | oak, pine, mahogany, teak, walnut, ash, ebony, balsa, beech, cedar, bamboo, birch, mdf, !steel
