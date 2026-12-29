@@ -34,6 +34,14 @@ describe("validateDay", () => {
       "theme:c: blocked word",
     ]));
   });
+  it("lets a hand-picked answer past the blocklist for its own prompt only, and a withheld word never", () => {
+    const d = good();
+    d.prompts[0].answers[0][0] = "cock";
+    d.prompts[1].answers[0][0] = "cock";
+    d.prompts[3].answers[0][0] = "hentai";
+    const problems = validateDay(d, { ...ctx, blocked: new Set(["cock", "hentai"]), handPicked: new Map([["theme:a", new Set(["cock"])], ["theme:c", new Set(["hentai"])]]) });
+    expect(problems.filter((p) => p.endsWith("blocked word"))).toEqual(["theme:b: blocked word", "theme:c: blocked word"]);
+  });
   it("catches overlap, duplicate fossils and daily-word clashes", () => {
     const d = good();
     d.prompts[1] = { ...prompt("theme:b", "theme", "a") };

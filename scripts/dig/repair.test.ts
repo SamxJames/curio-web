@@ -36,6 +36,14 @@ describe("repairPrompt", () => {
     expect(r.removed).toEqual([]);
   });
 
+  it("gives an added phrase or hand-set answer its new tier, and leaves the day's own answers as they were", () => {
+    const c = cand({ accepted: ["rutabaga", "tomato", "sweet potato", "mooli"], tiers: new Map([["mooli", "common"], ["tomato", "common"]]) });
+    const r = repairPrompt(prompt(), c, { ...ctx, zipf: new Map([["sweet", 5], ["potato", 4.1]]), unplayed: true });
+    expect(r.prompt.answers).toContainEqual(["sweet potato", "familiar", 0]);
+    expect(r.prompt.answers).toContainEqual(["mooli", "common", 0]);
+    expect(r.prompt.answers).toContainEqual(["tomato", "familiar", 1]); // built days are never re-tiered
+  });
+
   it("removes stray-sense words only when asked (unplayed days), keeping aliases and stories pointing right", () => {
     const r = repairPrompt(prompt(), cand(), { ...ctx, unplayed: true });
     expect(r.removed).toEqual(["more", "chat"]);

@@ -16,6 +16,7 @@ import { readCompact } from "../sources/compact";
 import { fetchWikidataLabels } from "../sources/wikidata";
 import { indexWiktionary } from "../wiktionary";
 import { buildLexicon } from "../lexicon";
+import { loadBlocklist } from "../blocklist";
 import { loadCatalogue } from "../catalogue";
 import { letterVariants, wikidataThemeCandidates, wordnetThemes, type Candidate } from "../themes";
 import { originCandidates } from "../origins";
@@ -32,7 +33,7 @@ async function main() {
   mkdirSync(outDir, { recursive: true });
   const zipf = loadWordfreq(path.join(data, "wordfreq", "large_en.msgpack.gz"));
   const wn = loadOewn(path.join(data, "oewn", "english-wordnet-2025.xml.gz"));
-  const blocked = new Set(readFileSync(path.join(data, "ldnoobw", "en.txt"), "utf8").split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter(Boolean));
+  const blocked = loadBlocklist(data);
   const index = await indexWiktionary(readCompact(path.join(data, "derived", "en-compact.jsonl")), blocked);
   const lexicon = buildLexicon(zipf, index.info.keys());
   const guardLexicon = buildLexicon(new Map([...zipf].filter(([, z]) => z >= 2)), []);

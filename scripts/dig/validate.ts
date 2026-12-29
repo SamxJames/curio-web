@@ -3,7 +3,7 @@ import { normalizeKey } from "../../lib/dig/normalize";
 import { encodeDay } from "../../lib/dig/payload";
 import type { DigDayPlain, PromptSecret } from "../../lib/dig/types";
 import { COOLDOWNS, daysBetween, overlapRatio, type HistoryDay } from "./assemble";
-import { floorFor, hasBlockedWord } from "./answers";
+import { floorFor, refusedWord } from "./answers";
 
 export const MAX_DAY_CHARS = 400_000;
 /** `today` is the manifest entry the build will store for this day: each prompt's cooldown family
@@ -11,6 +11,8 @@ export const MAX_DAY_CHARS = 400_000;
 export type ValidateCtx = {
   history: HistoryDay[]; storySlugs: Set<string>; dailyWords: Set<string>; blocked: Set<string>;
   today?: HistoryDay["prompts"];
+  /** Each prompt's hand-picked answers (Candidate.handPicked), by prompt id. */
+  handPicked?: Map<string, ReadonlySet<string>>;
 };
 
 /** "theme:weather:a" → "theme:weather" (a letter variant); any other id is its own base. */
@@ -32,7 +34,8 @@ export function validateDay(day: DigDayPlain, ctx: ValidateCtx): string[] {
     const isLetter = p.id.split(":").length === 3 && p.kind === "theme";
     const core = p.answers.filter((a) => a[2] === 1);
     const easyish = core.filter((a) => a[1] === "common" || a[1] === "familiar").length;
-    const rareish = core.filter((a) => a[1] === "rare" || a[1] === "popular" || a[1] === "fossil").length;
+    // Uncommon counts here: phrases and hand-set answers have left Rare. The strict count, by frequency, is floorProblems.
+    const rareish = core.filter((a) => a[1] !== "common" && a[1] !== "familiar").length;
     const [minCore, minEasy, minRare] = floorFor(p.kind, isLetter);
     if (!p.text.trim()) problems.push(`${p.id}: empty prompt text`);
     if (core.length < minCore) problems.push(`${p.id}: core ${core.length} < ${minCore}`);
@@ -45,7 +48,7 @@ export function validateDay(day: DigDayPlain, ctx: ValidateCtx): string[] {
     if (p.fossil.story && !ctx.storySlugs.has(p.fossil.story)) problems.push(`${p.id}: unknown fossil story slug`);
     const unknownSlugs = Object.values(p.stories).filter((slug) => !ctx.storySlugs.has(slug)).length;
     if (unknownSlugs > 0) problems.push(`${p.id}: ${unknownSlugs} unknown story slug(s)`);
-    if (p.answers.some((a) => hasBlockedWord(a[0], ctx.blocked))) problems.push(`${p.id}: blocked word`);
+    if (p.answers.some((a) => refusedWord(a[0], ctx.blocked, ctx.handPicked?.get(p.id)))) problems.push(`${p.id}: blocked word`);
     if (ctx.dailyWords.has(p.fossil.word)) problems.push(`${p.id}: fossil clashes with the daily word or /play`);
 
     // Matching self-test: every answer and alias finds itself; no key hides a second tier;

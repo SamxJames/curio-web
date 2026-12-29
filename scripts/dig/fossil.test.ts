@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { assignTiers, chooseFossil, etymologyFact, fossilFactFor, toPlainPrompt } from "./fossil";
+import { assignTiers, chooseFossil, etymologyFact, fossilFactFor, isPlainCompound, readableEtymology, toPlainPrompt } from "./fossil";
+import { presentableFact } from "../../lib/dig/fact";
 import { ETYMOLOGY_CHARS } from "./sources/compact";
 import { yearlyViews } from "./pageviews";
 import type { Candidate } from "./themes";
@@ -23,6 +24,34 @@ describe("assignTiers", () => {
     expect(t.get("petrichor")).toBe("popular");
     expect(t.get("halyard")).toBe("rare");
     expect(t.get("boom")).toBe("common");
+  });
+});
+
+describe("assignTiers with hand-set answers", () => {
+  it("keeps a hand-set tier, even for a word page views would make a Popular pick", () => {
+    const views = new Map([["halyard", 1300], ["gunwale", 900], ["bowsprit", 2000], ["petrichor", 45000]]);
+    const t = assignTiers({ ...c, tiers: new Map([["petrichor", "familiar"], ["halyard", "common"]]) }, zipf, views);
+    expect(t.get("petrichor")).toBe("familiar");
+    expect(t.get("halyard")).toBe("common");
+    expect(t.get("bowsprit")).toBe("rare");
+  });
+});
+
+describe("readableEtymology", () => {
+  it("gives another script's word in our letters, so the game can show the fact", () => {
+    const fact = readableEtymology("From French alcool, from Arabic الْكُحْل (al-kuḥl, “the kohl”). Doublet of kohl.")!;
+    expect(fact).toBe("From French alcool, from Arabic al-kuḥl (“the kohl”)");
+    expect(presentableFact({ fact })).toBe(fact);
+    expect(readableEtymology("Borrowed from Hindi चटनी (caṭnī), a relish of fruit.")).toBe("Borrowed from Hindi caṭnī, a relish of fruit");
+  });
+  it("ends a long line of descent at a comma, before any reconstructed form", () => {
+    const long = "From Middle English thegh, from Old English þēoh, from Proto-West Germanic *þeuh, from Proto-Germanic *þeuhą (“thigh”).";
+    expect(readableEtymology(long)).toBe("From Middle English thegh, from Old English þēoh");
+  });
+  it("gives nothing rather than a stub or a broken sentence", () => {
+    expect(readableEtymology("From god- + child.")).toBeNull();
+    expect(readableEtymology("From Italian falanghina, a white wine grape of Campania, possibly derived, through Neapolitan, from *falanga.")).toBe("From Italian falanghina, a white wine grape of Campania");
+    expect(readableEtymology("See the etymology of the corresponding lemma form of this word.")).toBeNull();
   });
 });
 
@@ -81,6 +110,12 @@ describe("fossilFactFor", () => {
     expect(fossilFactFor("keelson", ctx)).toBeNull();
     expect(fossilFactFor("blank", ctx)).toBeNull(); // an empty teaser and no sourced fact
   });
+  it("prefers a fact the game will show: a definition over dictionary notation", () => {
+    const over = { ...ctx, etymology: () => "From match + lock.", definitions: new Map([["matchlock", "an early style of musket; a slow-burning wick would be lowered into a hole"]]) };
+    expect(fossilFactFor("matchlock", over)?.fact).toBe("From match + lock"); // "An early style of musket" is too short to show
+    over.definitions.set("matchlock", "an early musket fired by lowering a slow-burning wick into the powder");
+    expect(fossilFactFor("matchlock", over)?.fact).toBe("An early musket fired by lowering a slow-burning wick into the powder");
+  });
   it("for an origin prompt, needs a fact that names one of its languages (a story teaser is exempt)", () => {
     expect(fossilFactFor("halyard", { ...ctx, mustMention: ["Maori"] })?.word).toBe("halyard");
     expect(fossilFactFor("bowsprit", { ...ctx, mustMention: ["Maori"] })).toBeNull();
@@ -108,6 +143,27 @@ describe("chooseFossil", () => {
     const etymology = (w: string) => (w === "bowsprit" ? "Borrowed from Sotho lelapa." : w === "halyard" ? "From Māori hāriata." : "");
     const pick = chooseFossil(c, { ...base, curio: new Map(), etymology, mustMention: ["Maori", "Tahitian"] });
     expect(pick).toEqual({ word: "halyard", fact: "From Māori hāriata" });
+  });
+  it("puts a word with a fact to show, that people use, ahead of a plain compound and of a word nobody uses", () => {
+    const candidates = ["packhorse", "palfrey", "dziggetai", "kiang"];
+    const z = new Map([["pack", 4.5], ["horse", 5], ["packhorse", 1.4], ["palfrey", 1.5], ["kiang", 1.6]]);
+    const facts: Record<string, string> = { kiang: "From Tibetan." };
+    const ctx = {
+      ...base, candidates, curio: new Map(), zipf: z, tiers: new Map(candidates.map((w) => [w, "rare" as const])),
+      views: new Map([["kiang", 9000], ["dziggetai", 8000], ["packhorse", 7000], ["palfrey", 10]]),
+      etymology: (w: string) => facts[w] ?? "From Old French, and before that a Late Latin word for a spare horse.",
+    };
+    const order: string[] = [];
+    for (const exclude = new Set<string>(); ; exclude.add(order.at(-1)!)) { const f = chooseFossil(c, { ...ctx, exclude }); if (!f) break; order.push(f.word); }
+    // "From Tibetan" is too short to be a fact ("kiang" has nothing to show at all).
+    expect(order).toEqual(["palfrey", "packhorse", "dziggetai"]);
+    expect(isPlainCompound("palfrey", z)).toBe(false);
+  });
+  it("takes a fossil another prompt used lately only when it has no other new one", () => {
+    const etymology = (w: string) => (w === "bowsprit" ? "From Middle Low German bōchsprēt." : w === "halyard" ? "From Middle English halier." : "");
+    const elsewhere = new Set(["bowsprit"]);
+    expect(chooseFossil(c, { ...base, curio: new Map(), etymology, elsewhere })?.word).toBe("halyard");
+    expect(chooseFossil(c, { ...base, curio: new Map(), etymology, elsewhere, exclude: new Set(["halyard"]) })?.word).toBe("bowsprit");
   });
   it("prefers a fossil this prompt has never used, even over a more-viewed or Curio one it has", () => {
     const etymology = (w: string) => (w === "bowsprit" ? "From Middle Low German bōchsprēt." : w === "halyard" ? "From Middle English halier." : "");

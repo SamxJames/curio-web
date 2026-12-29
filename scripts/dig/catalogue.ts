@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { normalizeKey } from "../../lib/dig/normalize";
+import type { Tier } from "../../lib/dig/types";
 
 export type WikidataTheme = { id: string; text: string; qid: string; label: string; wiktionary: string[] };
 export type OriginGroup = { id: string; text: string; languages: string[] };
@@ -33,7 +35,19 @@ export type Catalogue = {
   /** Dialects and stages that count as the language for an origin prompt ("Neapolitan" for Italian). A variant
    * never gets a prompt of its own. Its code in langCodes is optional (the category alone is enough). */
   originVariants?: Record<string, string[]>;
+  /** Categories that run although a blockPattern matches their name ("Weapons"): exact names, checked by eye. */
+  allowThemes?: string[];
+  /** Hand-set tiers, by base prompt id, for answers whose frequency misjudges them: "negroni" is rarely written but
+   * is one of the first cocktails people name. Applies to days built from now on and never re-tiers a built one. */
+  tierOverrides?: Record<string, Partial<Record<"common" | "familiar" | "uncommon", string[]>>>;
 };
+
+/** The hand-set tiers for one prompt, by normalised key. */
+export function overridesFor(cat: Pick<Catalogue, "tierOverrides">, c: { id: string; kind: "theme" | "origin" }): Map<string, Tier> {
+  const out = new Map<string, Tier>();
+  for (const [tier, words] of Object.entries(cat.tierOverrides?.[rootId(c)] ?? {})) for (const w of words) out.set(normalizeKey(w), tier as Tier);
+  return out;
+}
 
 /** The base prompt a candidate's catalogue lists are keyed by: a letter variant ("theme:x:w") uses its theme's.
  * Not `base`, which assignFamilies may point at a bigger theme's cooldown family. */
@@ -60,6 +74,7 @@ export function loadCatalogue(file: string = CATALOGUE_PATH): Catalogue {
 }
 
 export function isBlocked(cat: Catalogue, name: string): boolean {
+  if (cat.allowThemes?.includes(name)) return false;
   const lower = name.toLowerCase();
   return cat.blockPatterns.some((p) => lower.includes(p));
 }

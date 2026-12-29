@@ -1,6 +1,6 @@
 import type { Catalogue } from "./catalogue";
-import { ACCEPTED_CAP, slugify, type Candidate } from "./themes";
-import { usableWord, type WiktionaryIndex } from "./wiktionary";
+import { ACCEPTED_CAP, everydayPhrases, slugify, type Candidate } from "./themes";
+import { showableWord, usableWord, type WiktionaryIndex } from "./wiktionary";
 import { etymologySentence, fold } from "./fossil";
 
 export const ORIGIN_CORE_CAP = 2000;
@@ -30,15 +30,15 @@ export function originCandidates(
   // A spelling's entries are merged, so a homograph's sense can carry the tag ("he": the Hebrew
   // letter). For core, the word's main etymology sentence must name the language (its last word, so
   // "Old Norse" accepts "Norse"); a word with no etymology text keeps the category's word for it.
+  // "Hindustani languages" is named as "Hindustani"; "Mexican Spanish" passes on "Spanish".
+  const lastWord = (label: string) => fold(label.replace(/ languages$/, "").split(" ").at(-1)!);
   const names = (w: string, lang: string) => {
     const s = fold(etymologySentence(index.info.get(w)?.etymology ?? ""));
-    return !s || s.includes(fold(lang.split(" ").at(-1)!));
+    return !s || s.includes(lastWord(lang));
   };
   // For accepted-only the language (or the dialect label that tagged the word) may be named anywhere in the
   // main etymology, not just first: "sugar" names French first and Arabic later. A homograph still fails:
   // the main etymology of "tell" never mentions Arabic, though its archaeology sense is tagged with it.
-  // "Hindustani languages" is named as "Hindustani"; "Mexican Spanish" passes on "Spanish".
-  const lastWord = (label: string) => fold(label.replace(/ languages$/, "").split(" ").at(-1)!);
   const mentions = (w: string, labels: string[]) => {
     const text = fold(index.info.get(w)?.etymology ?? "");
     return !text || labels.some((l) => text.includes(lastWord(l)));
@@ -61,7 +61,7 @@ export function originCandidates(
       const template = (labelCode && index.originTemplate.get(labelCode)) || none;
       sources.push(category, template);
       for (const w of [...category, ...template]) if (usable(w) && mentions(w, labels)) accepted.add(w);
-      if (label === lang) for (const w of category) if (template.has(w) && usable(w) && names(w, lang)) core.add(w);
+      if (label === lang) for (const w of category) if (template.has(w) && showableWord(index, zipf, w) && names(w, lang)) core.add(w);
     }
     sets.set(lang, { core, accepted, sources });
   }
@@ -81,9 +81,10 @@ export function originCandidates(
       .sort((a, b) => (zipf.get(b) ?? 0) - (zipf.get(a) ?? 0));
     const everyday = rest.filter((w) => (zipf.get(w) ?? 0) >= ORIGIN_EVERYDAY_ZIPF).length;
     const room = Math.max(ACCEPTED_CAP - core.length, Math.min(ORIGIN_EVERYDAY_EXTRA, everyday));
+    const kept = [...core, ...rest.slice(0, room)];
     return {
       id, base: id, kind: "origin", text, core,
-      accepted: [...core, ...rest.slice(0, room)],
+      accepted: [...kept, ...everydayPhrases(rest, new Set(kept), index, zipf)],
       sources: members.flatMap((m) => m.sources),
       anchor: id, senseIds: null, ancestors: new Set(), languages,
     };

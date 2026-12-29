@@ -3,14 +3,13 @@
 //   npm run dig:build -- --data <dir> [--out .dig-out] [--publish] [--days 45] [--today YYYY-MM-DD] [--catalogue <file>]
 // --catalogue tries out a draft catalogue locally; it is refused with --publish.
 // Public logs: counts only. Never print answers, fossils or future prompts.
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 import path from "node:path";
 import { flagValue } from "../languages/cli";
 import { DAY_MS, dayKey, dayStart } from "../../lib/day";
 import { getPuzzleForDate } from "../../lib/puzzle";
 import { WORDS, getWordForDate } from "../../lib/words";
 import { encodeDay } from "../../lib/dig/payload";
-import { WITHHELD } from "../../lib/dig/withheld";
 import { historyFromManifest, type DigManifest } from "../../lib/dig/keys";
 import type { DigDayPlain, Tier } from "../../lib/dig/types";
 import { buildLookup } from "../../lib/dig/match";
@@ -21,13 +20,14 @@ import { readCompact } from "./sources/compact";
 import { fetchWikidataLabels } from "./sources/wikidata";
 import { indexWiktionary, usableWord } from "./wiktionary";
 import { buildLexicon } from "./lexicon";
+import { loadBlocklist } from "./blocklist";
 import { loadCatalogue } from "./catalogue";
 import { letterVariants, unknownExtraCategories, wikidataThemeCandidates, wordnetThemes, type Candidate } from "./themes";
 import { originCandidates } from "./origins";
 import { buildAliases, buildGuard, finishCandidate, floorProblems, fossilCandidates } from "./answers";
 import { yearlyViews } from "./pageviews";
 import { assignTiers, chooseFossil, fossilFactFor, toPlainPrompt, viewWordsFor } from "./fossil";
-import { assignFamilies, daysBetween, drawablePools, forecastSupply, fossilsResting, isEligible, isFree, lastFossilUse, pickDay, type HistoryDay, type SupplyForecast } from "./assemble";
+import { assignFamilies, daysBetween, drawablePools, forecastSupply, fossilsElsewhere, fossilsResting, isEligible, isFree, lastFossilUse, pickDay, type HistoryDay, type SupplyForecast } from "./assemble";
 import { fossilTypoCollides, validateDay } from "./validate";
 import { adjudicate } from "./adjudicate";
 import { repairDays } from "./repair";
@@ -154,7 +154,7 @@ async function main() {
 
   const zipf = loadWordfreq(path.join(data, "wordfreq", "large_en.msgpack.gz"));
   const wn = loadOewn(path.join(data, "oewn", "english-wordnet-2025.xml.gz"));
-  const blocked = new Set(readFileSync(path.join(data, "ldnoobw", "en.txt"), "utf8").split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter(Boolean).concat([...WITHHELD]));
+  const blocked = loadBlocklist(data);
   const index = await indexWiktionary(readCompact(path.join(data, "derived", "en-compact.jsonl")), blocked);
   const lexicon = buildLexicon(zipf, index.info.keys());
   // The guard uses wordfreq words with Zipf ≥ 2 only: rarer entries (and Wiktionary-only headwords) are
@@ -296,6 +296,8 @@ async function main() {
           etymology: (w) => index.info.get(w)?.etymology ?? "",
           exclude: new Set([...daily, ...usedToday, ...resting]),
           lastUsed,
+          elsewhere: fossilsElsewhere(c.id, date, history),
+          zipf,
           reject: (w) => fossilTypoCollides(secret, w, lookup),
           mustMention: c.kind === "origin" ? c.languages : undefined,
         });
@@ -306,7 +308,7 @@ async function main() {
       if (prompts.length !== 7) continue;
       const day: DigDayPlain = { v: 1, date, rejSample: 1, prompts };
       const entry = picks.map((c, i) => ({ id: c.id, base: c.base, fossil: prompts[i].fossil.word, ...(c.languages.length ? { languages: c.languages } : {}) }));
-      const problems = validateDay(day, { history, storySlugs, dailyWords: daily, blocked, today: entry });
+      const problems = validateDay(day, { history, storySlugs, dailyWords: daily, blocked, today: entry, handPicked: new Map(picks.map((c) => [c.id, c.handPicked ?? new Set<string>()])) });
       if (problems.length) {
         console.log(`Date ${date} salt ${salt}: ${problems.length} validation problems`);
         // Local runs only: prompt ids name future prompts, so they never reach the public Actions log.
