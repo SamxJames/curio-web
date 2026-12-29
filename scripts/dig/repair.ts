@@ -1,7 +1,8 @@
 import { guessForms, normalizeKey } from "../../lib/dig/normalize";
 import { buildLookup, editDistance } from "../../lib/dig/match";
 import { decodeDay, encodeDay } from "../../lib/dig/payload";
-import type { DigPromptPlain } from "../../lib/dig/types";
+import { TIER_POINTS } from "../../lib/dig/score";
+import type { DigPromptPlain, Tier } from "../../lib/dig/types";
 import { buildGuard } from "./answers";
 import type { DigSink } from "./sink";
 import type { Candidate } from "./themes";
@@ -10,7 +11,7 @@ import { fossilTypoCollides, MAX_DAY_CHARS } from "./validate";
 
 /** Brings built days in line with today's word lists (pipeline fixes, 2026-11-07).
  *
- * Days are frozen once built: never re-drawn, never re-tiered. A repair only appends accepted-only
+ * Days are frozen once built: never re-drawn, never re-tiered (one exception, retierPrompt below). A repair only appends accepted-only
  * answers (tiered by tierOf, exactly as adjudication does) and, on days nobody has played yet,
  * takes out the words the prompt now excludes ("more" as a vegetable, "hyena" as a canid) and
  * stops showing the ones it now hides. The fossil is never touched, no word is re-tiered, and
@@ -69,14 +70,32 @@ export function repairPrompt(original: DigPromptPlain, c: Candidate, ctx: Prompt
   return { prompt: p, added, removed, hidden };
 }
 
+/** Sam's 2026-12-29 ruling: once, the days built before phrases had a frequency ("T-shirt" was Rare) take the new tiers,
+ * where nobody has played them yet. It only ever lowers an answer's score, never the fossil's, and adds or removes
+ * nothing. The build runs it a single time and records that in the manifest (`retiered`). */
+export function retierPrompt(original: DigPromptPlain, tiers: Map<string, Tier>, zipf: Map<string, number>): { prompt: DigPromptPlain; lowered: number } {
+  let lowered = 0;
+  const answers = original.answers.map((a): DigPromptPlain["answers"][number] => {
+    if (a[1] === "fossil" || a[0] === original.fossil.word) return a;
+    const tier = tierOf({ tiers }, a[0], zipf);
+    if (TIER_POINTS[tier] >= TIER_POINTS[a[1]]) return a;
+    lowered++;
+    return [a[0], tier, a[2]];
+  });
+  return { prompt: lowered ? { ...original, answers } : original, lowered };
+}
+
 export async function repairDays(
   sink: DigSink,
   candidates: Map<string, Candidate>,
-  ctx: { today: string; zipf: Map<string, number>; guardLexicon: Set<string>; maxDayChars?: number }
-): Promise<{ amendedDays: number; added: number; removed: number; hidden: number; skippedOversize: number }> {
+  ctx: { today: string; zipf: Map<string, number>; guardLexicon: Set<string>; maxDayChars?: number;
+    /** Set for the one run that re-tiers unplayed days: a prompt's hand-set tiers (catalogue.ts overridesFor). */
+    retier?: (p: DigPromptPlain) => Map<string, Tier>;
+  }
+): Promise<{ amendedDays: number; added: number; removed: number; hidden: number; skippedOversize: number; retiered?: number }> {
   const cap = ctx.maxDayChars ?? MAX_DAY_CHARS;
   const manifest = await sink.readManifest();
-  let amendedDays = 0, added = 0, removed = 0, hidden = 0, skippedOversize = 0;
+  let amendedDays = 0, added = 0, removed = 0, hidden = 0, skippedOversize = 0, retiered = 0;
   for (const date of Object.keys(manifest?.days ?? {}).sort()) {
     if (date === ctx.today) continue;
     const stored = await sink.readDay(date);
@@ -84,8 +103,14 @@ export async function repairDays(
     let plain;
     try { plain = decodeDay(stored); } catch { throw new Error(`repair: day ${date} unreadable`); }
     const additions: { prompt: number; word: string }[] = [];
-    let removedHere = 0, hiddenHere = 0;
-    plain.prompts = plain.prompts.map((p, i) => {
+    let removedHere = 0, hiddenHere = 0, retieredHere = 0;
+    plain.prompts = plain.prompts.map((stored, i) => {
+      let p = stored;
+      if (ctx.retier && date > ctx.today) {
+        const r = retierPrompt(p, ctx.retier(p), ctx.zipf);
+        retieredHere += r.lowered;
+        p = r.prompt;
+      }
       const c = candidates.get(p.id);
       if (!c) return p;
       const r = repairPrompt(p, c, { zipf: ctx.zipf, guardLexicon: ctx.guardLexicon, unplayed: date > ctx.today });
@@ -94,7 +119,7 @@ export async function repairDays(
       hiddenHere += r.hidden.length;
       return r.prompt;
     });
-    if (!additions.length && !removedHere && !hiddenHere) continue;
+    if (!additions.length && !removedHere && !hiddenHere && !retieredHere) continue;
     // Over the cap: take out the rarest additions first, and hand-picked ones last of all.
     const worth = (a: { prompt: number; word: string }) =>
       (candidates.get(plain.prompts[a.prompt].id)?.handPicked?.has(normalizeKey(a.word)) ? 10 : 0) + (estimatedZipf(a.word, ctx.zipf) ?? 0);
@@ -115,12 +140,13 @@ export async function repairDays(
       encoded = encodeDay(plain);
     }
     if (JSON.stringify(encoded).length > cap) { skippedOversize++; continue; }
-    if (!additions.length && !removedHere && !hiddenHere) continue;
+    if (!additions.length && !removedHere && !hiddenHere && !retieredHere) continue;
     await sink.writeDay(encoded);
     amendedDays++;
     added += additions.length;
     removed += removedHere;
     hidden += hiddenHere;
+    retiered += retieredHere;
   }
-  return { amendedDays, added, removed, hidden, skippedOversize };
+  return { amendedDays, added, removed, hidden, skippedOversize, ...(ctx.retier ? { retiered } : {}) };
 }

@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { repairDays, repairPrompt } from "./repair";
+import { repairDays, repairPrompt, retierPrompt } from "./repair";
 import { FileSink } from "./sink";
 import { decodeDay, encodeDay } from "../../lib/dig/payload";
 import { buildLookup, checkGuess } from "../../lib/dig/match";
@@ -99,6 +99,21 @@ describe("repairPrompt", () => {
   });
 });
 
+describe("retierPrompt (once, on unplayed days)", () => {
+  const z = new Map([["sweet", 5], ["potato", 4.1], ["tomato", 2]]);
+  const p = prompt({ answers: [["rutabaga", "fossil", 1], ["sweet potato", "rare", 1], ["leek", "rare", 1], ["mooli", "rare", 0], ["tomato", "familiar", 1], ["cress", "popular", 1]], aliases: {}, stories: {} });
+  it("lowers a phrase and a hand-set answer, and never raises a score", () => {
+    const r = retierPrompt(p, new Map([["leek", "common"], ["cress", "familiar"]]), z);
+    expect(r.prompt.answers).toEqual([["rutabaga", "fossil", 1], ["sweet potato", "familiar", 1], ["leek", "common", 1], ["mooli", "rare", 0], ["tomato", "familiar", 1], ["cress", "popular", 1]]);
+    expect(r.lowered).toBe(2);
+  });
+  it("never touches the fossil, even one the catalogue now calls obvious", () => {
+    const r = retierPrompt(p, new Map([["rutabaga", "common"]]), z);
+    expect(r.prompt.answers[0]).toEqual(["rutabaga", "fossil", 1]);
+    expect(r.prompt.fossil).toEqual(p.fossil);
+  });
+});
+
 describe("repairDays", () => {
   const day = (date: string): DigDayPlain => ({ v: 1, date, rejSample: 1, prompts: [prompt()] });
   async function setup(dates: string[]) {
@@ -118,6 +133,20 @@ describe("repairDays", () => {
     expect(matches(await read("2026-11-07"), "potato")).toBe(false); // today: CDN-cached, untouched
     expect(matches(await read("2026-11-08"), "potato")).toBe(true);
     expect(matches(await read("2026-11-08"), "more")).toBe(false);
+  });
+
+  it("re-tiers only days after today, only when asked, and also for a prompt that no longer runs", async () => {
+    const dates = ["2026-11-06", "2026-11-07", "2026-11-08"];
+    const sink = await setup(dates);
+    const tier = async (d: string) => decodeDay((await sink.readDay(d))!).prompts[0].answers.find((a) => a[0] === "tomato")![1];
+    const retier = () => new Map([["tomato", "common" as const]]);
+    await repairDays(sink, new Map(), { ...ctx, today: "2026-11-07" });
+    expect(await Promise.all(dates.map(tier))).toEqual(["familiar", "familiar", "familiar"]);
+    const r = await repairDays(sink, new Map(), { ...ctx, today: "2026-11-07", retier });
+    expect(await Promise.all(dates.map(tier))).toEqual(["familiar", "familiar", "common"]);
+    expect(r).toMatchObject({ amendedDays: 1, added: 0, removed: 0 });
+    expect(r.retiered).toBeGreaterThan(0);
+    expect((await repairDays(sink, new Map(), { ...ctx, today: "2026-11-07", retier })).retiered).toBe(0);
   });
 
   it("is idempotent: a second run changes nothing", async () => {

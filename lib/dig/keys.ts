@@ -29,6 +29,8 @@ export type DigManifest = {
   days: Record<string, ManifestPrompt[]>;
   poolThemes: number;
   poolOrigins: number;
+  /** The date the pipeline lowered the scores of unplayed days, once (scripts/dig/repair.ts). Absent until it has. */
+  retiered?: string;
 };
 
 export function historyFromManifest(m: DigManifest | null): { date: string; prompts: ManifestPrompt[] }[] {

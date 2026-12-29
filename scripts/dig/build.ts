@@ -21,7 +21,7 @@ import { fetchWikidataLabels } from "./sources/wikidata";
 import { indexWiktionary, usableWord } from "./wiktionary";
 import { buildLexicon } from "./lexicon";
 import { loadBlocklist } from "./blocklist";
-import { loadCatalogue } from "./catalogue";
+import { loadCatalogue, overridesFor } from "./catalogue";
 import { letterVariants, unknownExtraCategories, wikidataThemeCandidates, wordnetThemes, type Candidate } from "./themes";
 import { originCandidates } from "./origins";
 import { buildAliases, buildGuard, finishCandidate, floorProblems, fossilCandidates } from "./answers";
@@ -39,7 +39,7 @@ export type BuildStats = {
   bufferDays: number; poolThemes: number; poolOrigins: number;
   wikidata: Record<"fresh" | "cached" | "stale" | "missing" | "label-mismatch", number>;
   adjudication: { judged: number; accepted: number; amendedDays: number } | "failed";
-  repair: { amendedDays: number; added: number; removed: number; hidden?: number; skippedOversize: number } | "failed";
+  repair: { amendedDays: number; added: number; removed: number; hidden?: number; skippedOversize: number; retiered?: number } | "failed";
   /** Shadow-mode AI review of refused guesses: "off" means no API key was set. Absent in older stats. */
   review?: ReviewResult | "failed" | "off";
   /** Theme prompts off cooldown the day after the newest built day whose fossils are all resting. The draw
@@ -89,7 +89,7 @@ export function summaryLines(s: BuildStats): string[] {
       : `Adjudication: ${s.adjudication.judged} judged, ${s.adjudication.accepted} accepted, ${s.adjudication.amendedDays} days amended`,
     s.repair === "failed"
       ? "Repair: failed"
-      : `Repair: ${s.repair.amendedDays} days amended, ${s.repair.added} words added, ${s.repair.removed} excluded words removed, ${s.repair.hidden ?? 0} hidden from reveals, ${s.repair.skippedOversize} skipped for size`,
+      : `Repair: ${s.repair.amendedDays} days amended, ${s.repair.added} words added, ${s.repair.removed} excluded words removed, ${s.repair.hidden ?? 0} hidden from reveals, ${s.repair.skippedOversize} skipped for size${s.repair.retiered === undefined ? "" : `, ${s.repair.retiered} answers re-tiered on unplayed days (one time only)`}`,
     ...(s.review === undefined || s.review === "off"
       ? []
       : [s.review === "failed"
@@ -100,6 +100,10 @@ export function summaryLines(s: BuildStats): string[] {
     ...(s.forecast ? [`Forecast: ${s.forecast.unfilled} of the next ${s.forecast.days} days cannot be drawn; fewest free themes on any of them: ${s.forecast.fewestFreeThemes}`] : []),
   ];
 }
+
+/** True for the one run that lowers the scores of days built before phrases had a tier of their own (repair.ts
+ * retierPrompt). A manifest with no days has nothing to lower. */
+export const needsRetier = (m: DigManifest | null): boolean => !!m && !m.retiered && Object.keys(m.days).length > 0;
 
 const MIN_SEED_SALT_CHARS = 16;
 
@@ -225,13 +229,21 @@ async function main() {
   // adjudication, a failure here never stops days being built; the run still exits 1 at the end.
   let repair: BuildStats["repair"] = "failed";
   try {
-    repair = await repairDays(sink, new Map([...themes, ...origins].map((c) => [c.id, c])), { today, zipf, guardLexicon });
+    const before = await sink.readManifest();
+    const retierDue = needsRetier(before);
+    repair = await repairDays(sink, new Map([...themes, ...origins].map((c) => [c.id, c])), {
+      today, zipf, guardLexicon,
+      ...(retierDue ? { retier: (p: { id: string; kind: "theme" | "origin" }) => overridesFor(cat, p) } : {}),
+    });
+    // Recorded only once every day is written. A run that fails part-way does it again, which is harmless: a score
+    // already lowered is left alone.
+    if (retierDue && before) await sink.writeManifest({ ...before, retiered: today });
   } catch (err) {
     console.error(`dig:build: repair failed (${safeErrorText(err)})`);
     failures.push("repair failed");
   }
 
-  const manifest: DigManifest = (await sink.readManifest()) ?? { v: 1, lastRun: "", days: {}, poolThemes: 0, poolOrigins: 0 };
+  const manifest: DigManifest = (await sink.readManifest()) ?? { v: 1, lastRun: "", days: {}, poolThemes: 0, poolOrigins: 0, retiered: today };
   const history: HistoryDay[] = historyFromManifest(manifest);
   const storySlugs = new Set(WORDS.map((w) => w.slug));
   const definitions = new Map<string, string>();

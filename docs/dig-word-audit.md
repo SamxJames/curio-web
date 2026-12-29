@@ -243,15 +243,13 @@ The buffer runs about 45 days, to early February. The repair step was run on cop
 |---|---|---|
 | Fewer good answers refused, junk accepts gone | Yes, by 9 January | Yes |
 | Newly added answers score sensibly | Yes | Yes |
-| Phrases and obvious answers already on the lists stop scoring Rare | **No** | Yes |
+| Phrases and obvious answers already on the lists stop scoring Rare | Yes, through the one-time re-tier below | Yes |
 | Better fossils, facts that show | **No** | Yes |
 | Four new themes | **No** | Yes |
 
-**Options for the two that miss 9 January.** None is built or done; each breaks the rule that built days are frozen, so it is Sam's decision.
+**Decision, 29 December 2026:** Sam chose to re-tier the unplayed days once (how it works: `docs/handover/dig.md`, "One-time re-tier"). Better fossils still wait for new days. Rebuilding the unplayed days would bring them sooner, but means deleting days in production, so it was not chosen.
 
-1. **Leave the buffer alone.** No risk. Until about mid-February, strangers see "T-shirt" score 85 and most fossils without a fact.
-2. **Re-tier unplayed days once.** A small addition to the repair step: on days nobody has played, lower the tier of answers the new rules call commoner, never the fossil. Fixes the silly scores by 9 January. Low risk, needs its own tests. Fossils stay as they are.
-3. **Rebuild the unplayed days from a date such as 9 January.** Delete them and let the pipeline build them again. Fixes scores and fossils. Highest risk: a failed run leaves a gap within days instead of weeks, prompts already announced as tomorrow's hint could change, and the deletion in production Redis cannot be undone without a backup. Start at least three days ahead, back up the days and the manifest first, and run it by hand.
+Rehearsed with the real builder on copies of the 51 public days, treated as unplayed: 41,978 answers scored lower, none higher, no fossil changed, and no day fell below the easy or rare floors. Accepted phrases scored Rare went from 170 of 177 to 5 of 214 on the new hold-out, and from 101 of 104 to 20 of 146 on the first. A second run changed nothing. To make room under the size limit, 1,124 of the rarest new words were left out of full days.
 
 ## Supply runway: when the game runs out of fossils
 
