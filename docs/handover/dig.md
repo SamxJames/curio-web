@@ -38,12 +38,23 @@ How a list is made now: Wiktionary category words plus WordNet's "kind of" tree,
 | `fillerWords` | A very common word should never be an accepted-only answer anywhere ("to"). |
 | `jargonCategories` | A category holds the vocabulary of a thing, not kinds of it ("Poker"). |
 | `originVariants` | A dialect label should count as a language ("Neapolitan" for Italian). |
+| `tierOverrides` | An answer people name first scores too high ("negroni" was Rare). Keyed by base prompt id, then `common`, `familiar` or `uncommon`. New days and newly added words only. |
+| `allowThemes` | A theme should run although a `blockPatterns` entry matches its name ("Weapons"). Exact category names. |
+
+**Second pass (28 December 2026, branch `claude/dig-word-bank`, not merged when this was written).** Numbers and limits: `docs/dig-word-audit.md`, "Second pass". What changed in how a list is made:
+- A word in `extraAnswers` beats the public blocklist for that prompt ("cock", "coal tit"), but is never shown. Nothing beats `lib/dig/withheld.ts`.
+- A word with as many clean meanings as rude ones ("cougar", "python") counts when typed and is not shown. Words in Wiktionary's pornography, child-abuse and sexual-violence categories are not shown (`ADULT_CATEGORIES` in `scripts/dig/wiktionary.ts`, whole names only).
+- Capitalised nouns ("Komodo dragon") and phrases of three or four words count when typed.
+- A phrase's tier comes from its rarest word (`scripts/dig/tiers.ts`). It used to be Rare every time.
+- The fossil choice prefers a fact the game can show, then a word in the frequency table, then anything else; it skips words that only repeat the prompt, and uses a fossil another prompt had lately only when it has no other new one.
+
+**Which days get it.** The first pipeline run after a merge (Mondays and Thursdays, 04:00 UTC) repairs the days already built: accepted words go in on every day but today, and on unplayed days junk comes out and hidden words stop being shown. Built days keep their fossils, their prompts and the tier of every answer they already had, so "T-shirt" stays Rare on those days until about mid-February. New tiers for existing answers, better fossils and the four new themes reach only days built after the merge.
 
 There is no stray-sense filter any more (it refused "tulip" and "sad"): strays are named in `excludeAnswers`. The twice-weekly repair step applies list changes to days already built: it adds words to every day but today, and on unplayed days removes excluded words and hides hidden ones. It never changes a fossil or a tier. Adjudication never votes an excluded word back in.
 
 When a player reports a refused or wrong word, the fix is usually one line in the catalogue. `scripts/dig/catalogue.test.ts` checks the file's shape. To try a change locally: `npm run dig:build -- --data <dir> --catalogue <draft file>` (refused with `--publish`).
 
-Known limits: day files are bigger (about 17% of draws now exceed the size limit and are redrawn); "___ word" prompts (art, weather, sports…) were left alone and still refuse about a third of fair guesses; if the spare-pool alarm fires, the fix is more prompts or more fossil candidates (`docs/dig-word-audit.md`, "Supply runway", lists the measured options).
+Known limits: day files are bigger (about 17% of draws now exceed the size limit and are redrawn); "___ word" prompts (art, weather, sports…) stay vague, though since the second pass their lists hold the everyday words; if the spare-pool alarm fires, the fix is more prompts or more fossil candidates (`docs/dig-word-audit.md`, "Supply runway", lists the measured options).
 
 ## Where the code lives
 

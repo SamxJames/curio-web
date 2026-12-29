@@ -189,6 +189,70 @@ Repair rewrites most buffered days: it adds the newly accepted words to every da
 
 Eight "___ word" prompts score under 75% and would be paused: phonetics 39%, weather 43%, logic 52%, architecture 53%, art 54%, sports 59%, meteorology 64%, nautical 74%. Music (78%), golf (90%) and baseball (93%) pass. None of the eight has letter variants, so pausing leaves 142 of 150 theme prompts. Pausing them brings the supply run-out forward by about a month, from about day 131–151 to day 106–118 (see the next section). Sam's decision: pause nothing.
 
+## Second pass (28 December 2026)
+
+Branch `claude/dig-word-bank`. A blind test that day found fair answers still refused, ordinary phrases scored as Rare, and weak fossils.
+
+### Before and after
+
+Fresh lists, same dictionary dump. "Refused" is the share of fair guesses.
+
+| | Before | After |
+|---|---|---|
+| New hold-out (`holdout2.txt`: 1,660 fair guesses, 133 prompts, written before any change) | 7.0% | 0.4% |
+| Themes / "came from" prompts in it | 7.4% / 5.2% | 0.3% / 1.1% |
+| First hold-out (`holdout.txt`, 889 guesses, harder words) | 21.8% | 7.5% |
+| First audit's guesses (3,034, used for tuning) | 11.1% | 2.0% |
+| Accepted phrases scored Rare (new hold-out) | 174 of 177 | 5 of 214 |
+| Guesses that should be refused but were accepted | 3 of 133 | 2 of 133 |
+| Theme fossil candidates with a readable fact | 1,064 of 3,249 (33%) | 2,789 of 3,379 (83%) |
+| Fossils with a readable fact, 45 local days from each version | 122 of 315 (39%) | 311 of 315 (99%) |
+
+**Read the 0.4% with care.** The same AI wrote the new hold-out and the hand-picked lists, so both hold the words that come to its mind. The rule changes alone only took that hold-out to 6.1%; the hand-picked lists did the rest. The first hold-out was written separately, so 7.5% is the safer guess at what is left. Only the admin page's refused guesses show what real players type.
+
+**The 99% is a best case.** The local builds started with no fossil history and used stand-in page views, because Wikimedia rate-limits the sandbox. Page views only order the fossils inside a quality group.
+
+### Wrong accepts
+
+260 of the 14,259 newly accepted words, drawn at random, were checked by hand: about 20 (8%) are wrong for their prompt ("moving picture" as a building, "octanal" as a number). All 20 are obscure dictionary phrases or terms a player is unlikely to type. In the other direction, about 2,600 common stray words were excluded after reading every common accepted-only word ("kidney" as an occupation, "eyebrow" as a building, "murder" as a sport).
+
+### Decisions worth knowing
+
+- **Left refused:** "paradise" from Persian, "ginger" from Sanskrit, "trousers" from Scottish Gaelic, and "camel" and "sapphire" from Hebrew. Wiktionary does not support them.
+- **Malay and Tagalog** still count for "a Pacific language". Malay is a stretch, but taking it out would refuse words the live days accept.
+- **The vague prompts** ("___ word", function, wood, type of hair, musician) were kept, with fuller lists and the junk removed.
+- **Lost:** "Name a number beginning with T" no longer passes the floor, because "tercet" and "twosome" are hidden.
+
+### Supply
+
+| | Before | After |
+|---|---|---|
+| Theme prompts that pass the floor | 150 | 160 |
+| 400 simulated days, 5 runs: days that cannot be drawn | 0 | 0 |
+| Free themes on those days, lowest / median | 7 / 28 | 14 / 35 |
+| 45-day local build: failed dates / spare themes | 0 / 31 | 0 / 52 |
+| 30-day forecast after it: undrawable days / fewest free themes | 0 / 20 | 0 / 23 |
+
+Days are bigger (median 270,000 to 322,000 characters, limit 400,000), and fewer draws were thrown away for size (6 against 10). A build is much faster, because the typo check on fossils now stops at the first word that passes.
+
+### What reaches players, and when
+
+The buffer runs about 45 days, to early February. The repair step was run on copies of the 51 public days, treated as unplayed: 35,593 words added, 5,647 removed, no fossil and no tier changed. On those days the new hold-out went from 6.9% refused to 0.4%, and the first from 22.1% to 8.0%.
+
+| Change | Merged before the Thursday 7 January run | Days built after the merge (from about mid-February) |
+|---|---|---|
+| Fewer good answers refused, junk accepts gone | Yes, by 9 January | Yes |
+| Newly added answers score sensibly | Yes | Yes |
+| Phrases and obvious answers already on the lists stop scoring Rare | **No** | Yes |
+| Better fossils, facts that show | **No** | Yes |
+| Four new themes | **No** | Yes |
+
+**Options for the two that miss 9 January.** None is built or done; each breaks the rule that built days are frozen, so it is Sam's decision.
+
+1. **Leave the buffer alone.** No risk. Until about mid-February, strangers see "T-shirt" score 85 and most fossils without a fact.
+2. **Re-tier unplayed days once.** A small addition to the repair step: on days nobody has played, lower the tier of answers the new rules call commoner, never the fossil. Fixes the silly scores by 9 January. Low risk, needs its own tests. Fossils stay as they are.
+3. **Rebuild the unplayed days from a date such as 9 January.** Delete them and let the pipeline build them again. Fixes scores and fossils. Highest risk: a failed run leaves a gap within days instead of weeks, prompts already announced as tomorrow's hint could change, and the deletion in production Redis cannot be undone without a backup. Start at least three days ahead, back up the days and the manifest first, and run it by hand.
+
 ## Supply runway: when the game runs out of fossils
 
 **Decision, 15 November 2026:** option A at four months is built (plan: `docs/superpowers/plans/2026-11-15-dig-fossil-repeat.md`). A prompt may reuse a fossil 122 days after it last used it. The other options are not built.
@@ -274,8 +338,11 @@ npx tsx --max-old-space-size=8192 scripts/dig/audit/diagnose.ts --data <dir> --o
 # 3. Supply: how long the prompt pool lasts
 npx tsx --max-old-space-size=8192 scripts/dig/audit/supply.ts --data <dir> --days 365
 #    add --runway to compare the supply-runway options (slow: about 40 minutes for three simulated years)
+
+# 4. All three guess files, phrase tiers and fossil facts at once, for every prompt (about a minute)
+npx tsx --max-old-space-size=8192 scripts/dig/audit/score.ts --data <dir> --out <dir outside the repo>
 ```
 
 Outside GitHub Actions, Node needs `NODE_USE_ENV_PROXY=1` to use a proxy.
 
-The guesses live in `scripts/dig/audit/guesses.txt`. `holdout.txt` is the hold-out set: never use its misses to choose what to add, or it stops being a fair test. Output files contain answers, so keep them out of the repo.
+The guesses live in `scripts/dig/audit/guesses.txt`. `holdout.txt` and `holdout2.txt` are the hold-out sets: never use their misses to choose what to add, or they stop being a fair test. Output files contain answers, so keep them out of the repo.
