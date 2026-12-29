@@ -11,6 +11,7 @@ import { digKeys, type DigManifest } from "./keys";
 import { encodeDay } from "./payload";
 import type { DigDay } from "./types";
 import { parseVerdictLog, type VerdictLog } from "./verdicts";
+import { withholdDay } from "./withheld";
 
 /** Server-only. Reads use Upstash in production and preview; writes only in production
  * (local dev can share production's Upstash, and must never read or write it). Locally,
@@ -45,7 +46,8 @@ export async function readDay(date: string): Promise<DigDay | null> {
   if (!isDateKey(date)) return null;
   if (readsRedis()) {
     const r = await digRedis();
-    return (await r?.get<DigDay>(digKeys.day(date))) ?? null;
+    const day = (await r?.get<DigDay>(digKeys.day(date))) ?? null;
+    return day && withholdDay(day);
   }
   const file = path.join(localDir(), "days", `${date}.json`);
   if (existsSync(file)) return JSON.parse(readFileSync(file, "utf8")) as DigDay;

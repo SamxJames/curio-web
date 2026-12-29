@@ -10,6 +10,7 @@ import { DAY_MS, dayKey, dayStart } from "../../lib/day";
 import { getPuzzleForDate } from "../../lib/puzzle";
 import { WORDS, getWordForDate } from "../../lib/words";
 import { encodeDay } from "../../lib/dig/payload";
+import { WITHHELD } from "../../lib/dig/withheld";
 import { historyFromManifest, type DigManifest } from "../../lib/dig/keys";
 import type { DigDayPlain, Tier } from "../../lib/dig/types";
 import { buildLookup } from "../../lib/dig/match";
@@ -153,7 +154,7 @@ async function main() {
 
   const zipf = loadWordfreq(path.join(data, "wordfreq", "large_en.msgpack.gz"));
   const wn = loadOewn(path.join(data, "oewn", "english-wordnet-2025.xml.gz"));
-  const blocked = new Set(readFileSync(path.join(data, "ldnoobw", "en.txt"), "utf8").split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter(Boolean));
+  const blocked = new Set(readFileSync(path.join(data, "ldnoobw", "en.txt"), "utf8").split(/\r?\n/).map((l) => l.trim().toLowerCase()).filter(Boolean).concat([...WITHHELD]));
   const index = await indexWiktionary(readCompact(path.join(data, "derived", "en-compact.jsonl")), blocked);
   const lexicon = buildLexicon(zipf, index.info.keys());
   // The guard uses wordfreq words with Zipf ≥ 2 only: rarer entries (and Wiktionary-only headwords) are
